@@ -1,165 +1,125 @@
- --[[--
- A ComputerCraft 3x3 mining script I made.
-]]
+-- Improved 3x3 mining script
 
-function initiation()
-    turtle.select(1)
-    turtle.refuel(3)
-    print("Please put 1 stack of coal in the first slot, 1 stack of cobble in the second slot, and 1 stack of torches in the third slot. Then start the program!")
-    while turtle.detect() == false do
-        turtle.forward()
-    end
+-- Select slot 1 as the mineral type, slot 2 as the fuel 
+mineral = 1  
+fuel = 2
+
+function init()  
+  
+   -- Explain to the user what to do
+   print("Place minerals in slot 1 and fuel in slot 2")  
+   
+   -- Select fuel in slot 2            
+   turtle.select(fuel)
+   
+   -- Refuel turtle to full    
+   turtle.refuel(64) 
+   
+   -- Move forward until a block is detected
+   while not turtle.detect() do         
+      turtle.forward()            
+   end 
 end
 
-function CheckFuel()
-    if turtle.getFuelLevel() < 500 then
-        turtle.refuel(5)
-    end
+function checkFuel()    
+   -- Check if fuel is below 500 
+   if turtle.getFuelLevel() < 500 then   
+   
+      -- Select fuel in slot 2      
+      turtle.select(fuel)
+      
+      -- Refuel turtle to full  
+      turtle.refuel(64)  
+   end    
+end   
+
+function placeBlock()      
+   -- Select material in slot 1  
+   turtle.select(mineral)            
+   
+       -- Only place block if space below  
+   if turtle.detectDown() then         
+      turtle.placeDown()                  
+   end     
 end
 
-function forward()
-    turtle.forward()
+function dig()    
+   -- Dig current facing block
+   turtle.dig()         
+   
+   -- Dig block above      
+   turtle.digUp()           
 end
 
-function dig()
-    turtle.dig()
+function turn(dir)
+   -- Turn left or right   
+   if dir == "left" then      
+      turtle.turnLeft()
+   else           
+      turtle.turnRight()
+   end           
 end
 
-function digup()
-    turtle.digUp()
+function hammer()
+  
+  -- Dig current block  
+  dig()      
+  
+  -- Place block below if space      
+  placeBlock()           
+  
+  -- Move forward 1 block     
+  turtle.forward()  
+    
+  -- Turn left      
+  turn("left")    
+  
+  -- Dig block 
+  dig()  
+        
+  -- Turn right x 2   
+  turn("right")   
+  turn("right")    
+        
+  -- Dig block        
+  dig()  
+          
+  -- Turn left      
+  turn("left")
+  
+  -- Move up 2 blocks   
+  turtle.up()             
+  turtle.up()  
+        
+  -- Place block        
+  placeBlock()    
+        
+  -- Move down 2 blocks    
+  turtle.down()    
+  turtle.down()
 end
 
-function left()
-    turtle.turnLeft()
-end
+function excavate()    
+  
+   -- Hammer pattern 7 times 
+   for i = 1,7 do
+      hammer()      
+   end     
+end   
 
-function right()
-    turtle.turnRight()
-end
+function loop()       
+   
+   -- Check fuel level    
+   checkFuel()          
+         
+   -- Excavate 3x3 area      
+   excavate()           
+end  
 
-function up()
-    turtle.up()
-end
+-- Initiate turtle      
+init()
 
-function down()
-    turtle.down()
+-- Main program loop    
+while true do  
+   loop()
 end
-
-function Hammer()
-    dig()
-    forward()
-    if turtle.detectDown() == false then
-        turtle.select(1)
-        turtle.placeDown()
-    end
-    left()
-    dig()
-    right()
-    right()
-    dig()
-    left()
-    digup()
-    up()
-    left()
-    dig()
-    right()
-    right()
-    dig()
-    left()
-    digup()
-    up()
-    left()
-    dig()
-    right()
-    right()
-    dig()
-    left()
-    down()
-    down()
-end
-
-function TorchHammer()
-    dig()
-    forward()
-    if turtle.detectDown()== false then
-        turtle.select(2)
-        turtle.placeDown()
-    end
-    left()
-    dig()
-    right()
-    right()
-    dig()
-    left()
-    digup()
-    up()
-    left()
-    dig()
-    right()
-    right()
-    dig()
-    left()
-    digup()
-    up()
-    left()
-    dig()
-    right()
-    right()
-    dig()
-    left()
-    down()
-    turtle.select(3)
-    turtle.placeDown()
-    dig()
-    forward()
-    turtle.digDown()
-    down()
-    if turtle.detectDown()== false then
-        turtle.select(2)
-        turtle.placeDown()
-    end
-    left()
-    dig()
-    right()
-    right()
-    dig()
-    left()
-    digup()
-    up()
-    left()
-    dig()
-    right()
-    right()
-    dig()
-    left()
-    digup()
-    up()
-    left()
-    dig()
-    right()
-    right()
-    dig()
-    left()
-    down()
-    down()
-end
-
-function Excavation()
-    TorchHammer()
-    Hammer()
-    Hammer()
-    Hammer()
-    Hammer()
-    Hammer()
-    Hammer()
-end
-
-function start()
-    initiation()
-    while true do
-        CheckFuel()
-        Excavation()
-    end
-end
-
-start()
